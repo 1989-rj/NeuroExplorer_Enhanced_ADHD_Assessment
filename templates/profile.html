@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 80vh;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem 0;
+        margin-bottom: 3rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+    }
+
+    .profile-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-content {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        padding: 2rem;
+        height: fit-content;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        margin: 0 auto 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .profile-info {
+        text-align: center;
+    }
+
+    .profile-name {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-details {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    .profile-stats {
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-top: 0.3rem;
+    }
+
+    .achievements-section {
+        margin-top: 2rem;
+    }
+
+    .achievement {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .achievement-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-right: 1rem;
+    }
+
+    .achievement-text {
+        flex: 1;
+    }
+
+    .achievement-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+    }
+
+    .achievement-description {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .activity-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .section-title i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+    }
+
+    .progress-chart {
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .chart-placeholder {
+        height: 200px;
+        background: white;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        border: 2px dashed #dee2e6;
+    }
+
+    .recent-activity {
+        list-style: none;
+        padding: 0;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+        background: #f8f9fa;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1rem;
+    }
+
+    .activity-icon.test {
+        background: linear-gradient(135deg, #4CAF50, #2E7D32);
+    }
+
+    .activity-icon.report {
+        background: linear-gradient(135deg, #2196F3, #1565C0);
+    }
+
+    .activity-icon.login {
+        background: linear-gradient(135deg, #FF9800, #F57C00);
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+    }
+
+    .activity-time {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .recommendations-box {
+        background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+        border: 1px solid #2196F3;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .recommendations-box h4 {
+        color: #1976D2;
+        margin-bottom: 1rem;
+    }
+
+    .recommendation-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .recommendation-list li {
+        padding: 0.5rem 0;
+        color: #1565C0;
+        font-size: 0.9rem;
+    }
+
+    .recommendation-list li:before {
+        content: "💡";
+        margin-right: 0.5rem;
+    }
+
+    .edit-profile-btn {
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header h1 {
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <h1><i class="fas fa-user-circle me-3"></i>My Profile</h1>
+            <p>Track your progress and manage your assessment journey</p>
+        </div>
+
+        <div class="profile-content">
+            <!-- Left Sidebar - Profile Info -->
+            <div class="profile-sidebar">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        {{ user[1][0].upper() if user and user[1] else 'U' }}
+                    </div>
+
+                    <div class="profile-info">
+                        <h2 class="profile-name">{{ user[1] if user else 'Unknown User' }}</h2>
+                        <div class="profile-details">
+                            <p><i class="fas fa-envelope me-2"></i>{{ user[2] if user else 'No email' }}</p>
+                            <p><i class="fas fa-birthday-cake me-2"></i>{{ user[4] }} years old</p>
+                            {% if user and user[7] %}
+                            <p><i class="fas fa-graduation-cap me-2"></i>{{ user[7] }}</p>
+                            {% endif %}
+                            {% if user and user[8] %}
+                            <p><i class="fas fa-school me-2"></i>{{ user[8] }}</p>
+                            {% endif %}
+                            <p><i class="fas fa-calendar me-2"></i>Member since {{ user[6][:10] if user else 'Unknown' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <h4 class="text-center mb-3">Assessment Statistics</h4>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number">{{ stats[0] if stats and stats[0] else 0 }}</span>
+                                <div class="stat-label">Tests Taken</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">{{ "%.0f"|format(stats[1]) if stats and stats[1] else 0 }}</span>
+                                <div class="stat-label">Avg Score</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">{{ stats[2] if stats and stats[2] else 0 }}</span>
+                                <div class="stat-label">Best Score</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">{{ "%.0f"|format(stats[4]/60) if stats and stats[4] else 0 }}</span>
+                                <div class="stat-label">Avg Time (min)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievements Section -->
+                    <div class="achievements-section">
+                        <h4>Achievements</h4>
+
+                        {% if stats and stats[0] > 0 %}
+                        <div class="achievement">
+                            <div class="achievement-icon">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <div class="achievement-text">
+                                <div class="achievement-title">First Assessment</div>
+                                <div class="achievement-description">Completed your first cognitive assessment</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if stats and stats[0] >= 5 %}
+                        <div class="achievement">
+                            <div class="achievement-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="achievement-text">
+                                <div class="achievement-title">Regular Learner</div>
+                                <div class="achievement-description">Completed 5 assessments</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if stats and stats[2] >= 85 %}
+                        <div class="achievement">
+                            <div class="achievement-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="achievement-text">
+                                <div class="achievement-title">High Achiever</div>
+                                <div class="achievement-description">Scored 85+ on an assessment</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if not stats or stats[0] == 0 %}
+                        <p class="text-center text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Complete assessments to unlock achievements!
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <button class="btn btn-outline-primary edit-profile-btn" onclick="toggleEditMode()">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="activity-section">
+                <!-- Progress Chart -->
+                <h3 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Your Learning Journey
+                </h3>
+
+                <div class="progress-chart">
+                    {% if stats and stats[0] > 0 %}
+                    <div class="chart-placeholder">
+                        <div>
+                            <i class="fas fa-chart-line me-2" style="font-size: 2rem;"></i>
+                            <div>Progress visualization would appear here</div>
+                            <small class="text-muted">Based on {{ stats[0] }} completed assessments</small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="chart-placeholder">
+                        <div>
+                            <i class="fas fa-chart-line me-2" style="font-size: 2rem;"></i>
+                            <div>Take your first assessment to see progress</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Personalized Recommendations -->
+                {% if stats and stats[0] > 0 %}
+                <div class="recommendations-box">
+                    <h4><i class="fas fa-lightbulb me-2"></i>Personalized Recommendations</h4>
+                    <ul class="recommendation-list">
+                        {% if stats[1] < 70 %}
+                        <li>Consider taking assessments more frequently to track improvement</li>
+                        <li>Review the ADHD information section for helpful strategies</li>
+                        <li>Discuss your results with parents or teachers for additional support</li>
+                        {% else %}
+                        <li>Great job on your assessment performance!</li>
+                        <li>Continue regular assessments to maintain your progress</li>
+                        <li>Share your achievements with family and teachers</li>
+                        {% endif %}
+
+                        {% if stats[4] and stats[4] > 1800 %}
+                        <li>Try to complete assessments in shorter sessions for better focus</li>
+                        {% endif %}
+
+                        {% if stats[0] < 3 %}
+                        <li>Take more assessments to get better insights into your abilities</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Recent Activity -->
+                <h3 class="section-title">
+                    <i class="fas fa-history"></i>
+                    Recent Activity
+                </h3>
+
+                <ul class="recent-activity">
+                    {% if stats and stats[0] > 0 %}
+                    <li class="activity-item">
+                        <div class="activity-icon test">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Assessment Completed</div>
+                            <div class="activity-time">{{ stats[0] }} assessment{{ 's' if stats[0] != 1 else '' }} completed</div>
+                        </div>
+                    </li>
+                    {% endif %}
+
+                    <li class="activity-item">
+                        <div class="activity-icon login">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Profile Accessed</div>
+                            <div class="activity-time">Viewing profile information</div>
+                        </div>
+                    </li>
+
+                    {% if not stats or stats[0] == 0 %}
+                    <li class="activity-item">
+                        <div class="activity-icon test">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Ready to Start!</div>
+                            <div class="activity-time">Take your first assessment to begin tracking progress</div>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Quick Actions -->
+                <div class="mt-4 text-center">
+                    {% if not stats or stats[0] == 0 %}
+                    <a href="{{ url_for('start_test') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-play me-2"></i>Take First Assessment
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('start_test') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-brain me-2"></i>New Assessment
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEditMode() {
+    alert('Profile editing functionality would be implemented here. For now, contact support to update your profile information.');
+}
+
+// Add some interactive effects
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats on load
+    const statNumbers = document.querySelectorAll('.stat-number');
+    statNumbers.forEach((stat, index) => {
+        const finalValue = stat.textContent;
+        stat.textContent = '0';
+
+        setTimeout(() => {
+            let currentValue = 0;
+            const increment = finalValue / 20;
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    stat.textContent = finalValue;
+                    clearInterval(timer);
+                } else {
+                    stat.textContent = Math.floor(currentValue);
+                }
+            }, 50);
+        }, index * 200);
+    });
+
+    // Add hover effects to activity items
+    const activityItems = document.querySelectorAll('.activity-item');
+    activityItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(5px)';
+        });
+
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .results-container { padding: 2rem 0; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); min-height: 90vh; }
+  .results-header { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); color: white; padding: 3rem 0; margin-bottom: 3rem; border-radius: var(--border-radius); text-align: center; position: relative; overflow: hidden; }
+  .results-header-content { position: relative; z-index: 2; }
+  .results-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+  .results-subtitle { font-size: 1.3rem; opacity: 0.9; margin-bottom: 2rem; }
+  .completion-badge { display: inline-block; background: rgba(255, 255, 255, 0.2); padding: 1rem 2rem; border-radius: 50px; font-size: 1.1rem; font-weight: 600; backdrop-filter: blur(10px); }
+
+  .score-overview { background: white; border-radius: var(--border-radius); box-shadow: var(--shadow-lg); padding: 2.5rem; margin-bottom: 3rem; text-align: center; }
+  .total-score { font-size: 5rem; font-weight: 800; color: var(--primary-color); margin-bottom: 1rem; display: block; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+  .score-label { font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem; }
+  .assessment-level { display: inline-block; padding: 1rem 2rem; border-radius: 30px; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.5rem; }
+  .level-excellent { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: white; }
+  .level-good { background: linear-gradient(135deg, #2196F3, #1565C0); color: white; }
+  .level-average { background: linear-gradient(135deg, #FF9800, #F57C00); color: white; }
+  .level-needs-improvement { background: linear-gradient(135deg, #FF6B6B, #E53E3E); color: white; }
+
+  .detailed-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+  .score-card { background: white; border-radius: var(--border-radius); box-shadow: var(--shadow-lg); padding: 2rem; text-align: center; transition: all 0.3s ease; position: relative; overflow: hidden; }
+  .score-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--card-color-start), var(--card-color-end)); }
+  .score-card.memory { --card-color-start: #E91E63; --card-color-end: #AD1457; }
+  .score-card.attention { --card-color-start: #2196F3; --card-color-end: #1565C0; }
+  .score-card.perception { --card-color-start: #FF9800; --card-color-end: #F57C00; }
+  .score-card.logic { --card-color-start: #4CAF50; --card-color-end: #2E7D32; }
+  .score-card-icon { width: 70px; height: 70px; margin: 0 auto 1rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: white; background: linear-gradient(135deg, var(--card-color-start), var(--card-color-end)); }
+  .score-card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary); }
+  .score-card-score { font-size: 2.5rem; font-weight: 800; color: var(--card-color-start); margin-bottom: 0.5rem; }
+  .score-card-percentage { font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem; }
+  .score-progress { width: 100%; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin-bottom: 1rem; }
+  .score-progress-bar { height: 100%; background: linear-gradient(90deg, var(--card-color-start), var(--card-color-end)); border-radius: 4px; transition: width 1s ease; }
+  .score-interpretation { font-size: 0.9rem; color: var(--text-secondary); font-style: italic; }
+
+  .recommendations-section { background: white; border-radius: var(--border-radius); box-shadow: var(--shadow-lg); padding: 2.5rem; margin-bottom: 3rem; }
+  .section-title { font-size: 2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem; text-align: center; }
+  .recommendations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+  .recommendation-card { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: var(--border-radius); padding: 1.5rem; border-left: 4px solid var(--primary-color); }
+  .recommendation-card.immediate { border-left-color: #dc3545; }
+  .recommendation-card.educational { border-left-color: #007bff; }
+  .recommendation-card.home { border-left-color: #28a745; }
+  .recommendation-card.professional { border-left-color: #6f42c1; }
+  .recommendation-title { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; }
+  .recommendation-list { list-style: none; padding: 0; margin: 0; }
+  .recommendation-list li { padding: 0.5rem 0; color: var(--text-secondary); border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.9rem; line-height: 1.5; }
+  .recommendation-list li:last-child { border-bottom: none; }
+
+  .completion-panel { background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%); color: white; padding: 2rem; border-radius: var(--border-radius); text-align: center; margin-top: 2rem; }
+  .action-buttons { text-align: center; margin-bottom: 3rem; }
+  .action-buttons .btn { margin: 0.5rem; padding: 1rem 2rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  @media (max-width: 768px) {
+    .results-title { font-size: 2rem; }
+    .total-score { font-size: 3.5rem; }
+    .detailed-scores { grid-template-columns: 1fr; }
+    .recommendations-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+  <div class="container">
+
+    <div class="results-header">
+      <div class="results-header-content">
+        <h1 class="results-title"><i class="fas fa-trophy me-3"></i>Assessment Complete!</h1>
+        <p class="results-subtitle">Congratulations on completing your comprehensive cognitive assessment</p>
+        <div class="completion-badge"><i class="fas fa-check-circle me-2"></i>All 4 Tests Completed Successfully</div>
+      </div>
+    </div>
+
+    <div class="score-overview">
+      <span class="total-score">{{ total_score }}</span>
+      <div class="score-label">out of 100 points</div>
+      <div class="assessment-level level-{{ 'excellent' if total_score >= 85 else 'good' if total_score >= 70 else 'average' if total_score >= 55 else 'needs-improvement' }}">
+        {{ assessment_level }}
+      </div>
+      <p class="text-muted">{{ recommendation }}</p>
+    </div>
+
+    <div class="detailed-scores">
+      <div class="score-card memory">
+        <div class="score-card-icon"><i class="fas fa-brain"></i></div>
+        <h3 class="score-card-title">Memory</h3>
+        <div class="score-card-score">{{ memory_score }}</div>
+        <div class="score-card-percentage">{{ "%.1f"|format((memory_score/25)*100) }}% accuracy</div>
+        <div class="score-progress"><div class="score-progress-bar" style="width: {{ (memory_score/25)*100 }}%"></div></div>
+        <div class="score-interpretation">{{ 'Excellent' if memory_score >= 22 else 'Good' if memory_score >= 18 else 'Fair' if memory_score >= 15 else 'Needs Support' }}</div>
+      </div>
+
+      <div class="score-card attention">
+        <div class="score-card-icon"><i class="fas fa-crosshairs"></i></div>
+        <h3 class="score-card-title">Attention</h3>
+        <div class="score-card-score">{{ attention_score }}</div>
+        <div class="score-card-percentage">{{ "%.1f"|format((attention_score/25)*100) }}% accuracy</div>
+        <div class="score-progress"><div class="score-progress-bar" style="width: {{ (attention_score/25)*100 }}%"></div></div>
+        <div class="score-interpretation">{{ 'Excellent' if attention_score >= 22 else 'Good' if attention_score >= 18 else 'Fair' if attention_score >= 15 else 'Needs Support' }}</div>
+      </div>
+
+      <div class="score-card perception">
+        <div class="score-card-icon"><i class="fas fa-eye"></i></div>
+        <h3 class="score-card-title">Perception</h3>
+        <div class="score-card-score">{{ perception_score }}</div>
+        <div class="score-card-percentage">{{ "%.1f"|format((perception_score/25)*100) }}% accuracy</div>
+        <div class="score-progress"><div class="score-progress-bar" style="width: {{ (perception_score/25)*100 }}%"></div></div>
+        <div class="score-interpretation">{{ 'Excellent' if perception_score >= 22 else 'Good' if perception_score >= 18 else 'Fair' if perception_score >= 15 else 'Needs Support' }}</div>
+      </div>
+
+      <div class="score-card logic">
+        <div class="score-card-icon"><i class="fas fa-puzzle-piece"></i></div>
+        <h3 class="score-card-title">Logic</h3>
+        <div class="score-card-score">{{ logic_score }}</div>
+        <div class="score-card-percentage">{{ "%.1f"|format((logic_score/25)*100) }}% accuracy</div>
+        <div class="score-progress"><div class="score-progress-bar" style="width: {{ (logic_score/25)*100 }}%"></div></div>
+        <div class="score-interpretation">{{ 'Excellent' if logic_score >= 22 else 'Good' if logic_score >= 18 else 'Fair' if logic_score >= 15 else 'Needs Support' }}</div>
+      </div>
+    </div>
+
+    {% if detailed_recommendations %}
+    <div class="recommendations-section">
+      <h2 class="section-title"><i class="fas fa-lightbulb me-2"></i>Professional Recommendations</h2>
+      <div class="recommendations-grid">
+        {% if detailed_recommendations.immediate_actions %}
+        <div class="recommendation-card immediate">
+          <h4 class="recommendation-title"><i class="fas fa-exclamation-triangle me-2"></i>Immediate Actions</h4>
+          <ul class="recommendation-list">{% for action in detailed_recommendations.immediate_actions %}<li>{{ action }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if detailed_recommendations.educational_strategies %}
+        <div class="recommendation-card educational">
+          <h4 class="recommendation-title"><i class="fas fa-graduation-cap me-2"></i>Educational Strategies</h4>
+          <ul class="recommendation-list">{% for strategy in detailed_recommendations.educational_strategies %}<li>{{ strategy }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if detailed_recommendations.home_activities %}
+        <div class="recommendation-card home">
+          <h4 class="recommendation-title"><i class="fas fa-home me-2"></i>Home Activities</h4>
+          <ul class="recommendation-list">{% for activity in detailed_recommendations.home_activities %}<li>{{ activity }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if detailed_recommendations.professional_referrals %}
+        <div class="recommendation-card professional">
+          <h4 class="recommendation-title"><i class="fas fa-user-md me-2"></i>Professional Referrals</h4>
+          <ul class="recommendation-list">{% for referral in detailed_recommendations.professional_referrals %}<li>{{ referral }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if doctor_recommendations %}
+    <div class="recommendations-section">
+      <h2 class="section-title"><i class="fas fa-user-md me-2"></i>Doctor Recommendations</h2>
+      <div class="recommendations-grid">
+        {% if doctor_recommendations.core_specialists %}
+        <div class="recommendation-card professional">
+          <h4 class="recommendation-title"><i class="fas fa-stethoscope me-2"></i>Core Referrals</h4>
+          <ul class="recommendation-list">
+            {% for item in doctor_recommendations.core_specialists %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        {% if doctor_recommendations.optional_specialists %}
+        <div class="recommendation-card educational">
+          <h4 class="recommendation-title"><i class="fas fa-user-nurse me-2"></i>Optional/Adjunct</h4>
+          <ul class="recommendation-list">
+            {% for item in doctor_recommendations.optional_specialists %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        <div class="recommendation-card home">
+          <h4 class="recommendation-title"><i class="fas fa-info-circle me-2"></i>Why These Referrals</h4>
+          <ul class="recommendation-list">
+            {% for r in doctor_recommendations.rationale %}<li>{{ r }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% if doctor_recommendations.resources %}
+      <div class="completion-panel mt-3">
+        <h4><i class="fas fa-map-marker-alt me-2"></i>Find Specialists</h4>
+        <p>Use official directories to locate qualified professionals in the area.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          {% for res in doctor_recommendations.resources %}
+          <a class="btn btn-outline-light btn-sm" href="{{ res.url }}" target="_blank" rel="noopener">
+            <i class="fas fa-external-link-alt me-1"></i>{{ res.label }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="action-buttons">
+      <a href="{{ url_for('download_report', session_id=session_id) }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-download me-2"></i>Download Full Report
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">
+        <i class="fas fa-tachometer-alt me-2"></i>Return to Dashboard
+      </a>
+    </div>
+
+    <div class="disclaimer">
+      <h5><i class="fas fa-info-circle me-2"></i>Important Notice</h5>
+      <p>This assessment is designed for <strong>educational and screening purposes only</strong>. It is not intended to diagnose ADHD or any other medical condition. For proper diagnosis and treatment recommendations, consult qualified healthcare professionals.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(() => {
+    const progressBars = document.querySelectorAll('.score-progress-bar');
+    progressBars.forEach(bar => {
+      const width = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = width; }, 100);
+    });
+  }, 400);
+
+  const scoreCards = document.querySelectorAll('.score-card');
+  scoreCards.forEach((card, index) => {
+    card.style.opacity = '0'; card.style.transform = 'translateY(30px)';
+    setTimeout(() => {
+      card.style.transition = 'all 0.6s ease';
+      card.style.opacity = '1'; card.style.transform = 'translateY(0)';
+    }, 150 + index * 120);
+  });
+});
+</script>
+{% endblock %}

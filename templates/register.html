@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Register - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .register-container {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+  .register-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    max-width: 500px;
+    width: 100%;
+  }
+  .register-header {
+    background: linear-gradient(135deg, #FF6B6B 0%, #E53E3E 100%);
+    color: white;
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .register-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .register-body { padding: 2.5rem 2rem; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group.full-width { grid-column: 1 / -1; }
+  .form-label {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .form-label .required { color: #dc3545; margin-left: 0.2rem; }
+  .form-control {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+  .form-control:focus {
+    background: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    outline: none;
+  }
+  .form-control.is-invalid { border-color: #dc3545; background: #fff5f5; }
+  .form-control.is-valid { border-color: #28a745; background: #f0fff4; }
+  .input-group { position: relative; }
+  .input-group .form-control { padding-left: 3rem; }
+  .input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    z-index: 2;
+  }
+  .password-strength { margin-top: 0.5rem; font-size: 0.8rem; }
+  .strength-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: #e9ecef;
+    margin-bottom: 0.3rem;
+    overflow: hidden;
+  }
+  .strength-fill { height: 100%; transition: all 0.3s ease; width: 0%; }
+  .strength-weak { background: #dc3545; width: 25%; }
+  .strength-fair { background: #ffc107; width: 50%; }
+  .strength-good { background: #20c997; width: 75%; }
+  .strength-strong { background: #28a745; width: 100%; }
+  .age-info {
+    background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+    border: 1px solid #4CAF50;
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #2E7D32;
+  }
+  .age-info.warning {
+    background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+    border-color: #FF9800;
+    color: #F57C00;
+  }
+  .age-info.error {
+    background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+    border-color: #F44336;
+    color: #C62828;
+  }
+  .terms-checkbox {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
+    margin: 1.5rem 0;
+  }
+  .form-check { margin-bottom: 0.5rem; }
+  .form-check-input { margin-right: 0.5rem; }
+  .form-check-label { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4; }
+  .form-check-label a { color: var(--primary-color); text-decoration: none; }
+  .form-check-label a:hover { text-decoration: underline; }
+  .register-button {
+    background: linear-gradient(135deg, #FF6B6B 0%, #E53E3E 100%);
+    color: white; border: none; padding: 1rem 2rem;
+    font-size: 1.1rem; font-weight: 600; border-radius: var(--border-radius);
+    width: 100%; transition: all 0.3s ease; cursor: pointer;
+  }
+  .register-button:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); color: white; }
+  .register-button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .login-link { text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e9ecef; }
+  .login-link a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+  .login-link a:hover { text-decoration: underline; }
+  .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.8rem; color: #dc3545; }
+  .valid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.8rem; color: #28a745; }
+  @media (max-width: 768px) {
+    .register-container { padding: 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .register-header { padding: 2rem 1.5rem; }
+    .register-body { padding: 2rem 1.5rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="register-card">
+          <div class="register-header">
+            <h1><i class="fas fa-user-plus me-2"></i>Join NeuroExplorer</h1>
+            <p>Create your account to start your assessment journey</p>
+          </div>
+
+          <div class="register-body">
+            <!-- IMPORTANT: explicit action to /register -->
+            <form method="POST" action="{{ url_for('register') }}" id="registerForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name" class="form-label">
+                    <i class="fas fa-user me-1"></i>Full Name<span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" class="form-control" id="name" name="name"
+                           placeholder="Enter your full name" required autocomplete="name">
+                  </div>
+                  <div class="invalid-feedback"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="age" class="form-label">
+                    <i class="fas fa-birthday-cake me-1"></i>Age<span class="required">*</span>
+                  </label>
+                  <div class="input-group">
+                    <i class="fas fa-birthday-cake input-icon"></i>
+                    <input type="number" class="form-control" id="age" name="age"
+                           placeholder="Your age" min="8" max="12" required>
+                  </div>
+                  <div class="age-info" id="ageInfo" style="display: none;"></div>
+                  <div class="invalid-feedback"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="email" class="form-label">
+                  <i class="fas fa-envelope me-1"></i>Email Address<span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <i class="fas fa-envelope input-icon"></i>
+                  <input type="email" class="form-control" id="email" name="email"
+                         placeholder="Enter your email address" required autocomplete="email">
+                </div>
+                <div class="invalid-feedback"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="password" class="form-label">
+                  <i class="fas fa-lock me-1"></i>Password<span class="required">*</span>
+                </label>
+                <div class="input-group">
+                  <i class="fas fa-lock input-icon"></i>
+                  <input type="password" class="form-control" id="password" name="password"
+                         placeholder="Create a secure password" required autocomplete="new-password">
+                </div>
+                <div class="password-strength">
+                  <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                  <div id="strengthText">Password strength will be shown here</div>
+                </div>
+                <div class="invalid-feedback"></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="parent_contact" class="form-label">
+                    <i class="fas fa-phone me-1"></i>Parent/Guardian Contact
+                  </label>
+                  <div class="input-group">
+                    <i class="fas fa-phone input-icon"></i>
+                    <input type="tel" class="form-control" id="parent_contact" name="parent_contact"
+                           placeholder="Parent's phone/email" autocomplete="tel">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="grade_level" class="form-label">
+                    <i class="fas fa-graduation-cap me-1"></i>Grade Level
+                  </label>
+                  <select class="form-control" id="grade_level" name="grade_level">
+                    <option value="">Select grade</option>
+                    <option value="2nd">2nd Grade</option>
+                    <option value="3rd">3rd Grade</option>
+                    <option value="4th">4th Grade</option>
+                    <option value="5th">5th Grade</option>
+                    <option value="6th">6th Grade</option>
+                    <option value="7th">7th Grade</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="school_name" class="form-label">
+                  <i class="fas fa-school me-1"></i>School Name
+                </label>
+                <div class="input-group">
+                  <i class="fas fa-school input-icon"></i>
+                  <input type="text" class="form-control" id="school_name" name="school_name"
+                         placeholder="Your school name (optional)">
+                </div>
+              </div>
+
+              <div class="terms-checkbox">
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="terms" required>
+                  <label class="form-check-label" for="terms">
+                    I understand that this assessment is for <strong>educational purposes only</strong>
+                    and does not replace professional medical diagnosis.
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="privacy" required>
+                  <label class="form-check-label" for="privacy">
+                    I agree to the <a href="#" target="_blank">Privacy Policy</a> and
+                    <a href="#" target="_blank">Terms of Service</a>.
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="parent_consent">
+                  <label class="form-check-label" for="parent_consent">
+                    I confirm that I have parent/guardian permission to use this assessment tool.
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="register-button" id="registerButton">
+                <i class="fas fa-user-plus me-2"></i>
+                Create Account
+              </button>
+            </form>
+
+            <div class="login-link">
+              <p>
+                Already have an account?
+                <a href="{{ url_for('login') }}">
+                  <i class="fas fa-sign-in-alt me-1"></i>
+                  Sign in here
+                </a>
+              </p>
+            </div>
+          </div> <!-- register-body -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Enhanced validation + double-submit guard
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('registerForm');
+  const inputs = form.querySelectorAll('input[required], select[required]');
+  let submitting = false;
+
+  inputs.forEach(input => {
+    input.addEventListener('blur', () => validateField(input));
+    input.addEventListener('input', () => {
+      if (input.classList.contains('is-invalid')) validateField(input);
+    });
+  });
+
+  document.getElementById('age').addEventListener('input', handleAgeChange);
+  document.getElementById('password').addEventListener('input', checkPasswordStrength);
+
+  form.addEventListener('submit', function handleSubmit(e) {
+    if (submitting) return;
+    e.preventDefault();
+
+    let allValid = true;
+    inputs.forEach(input => { if (!validateField(input)) allValid = false; });
+
+    const terms = document.getElementById('terms');
+    const privacy = document.getElementById('privacy');
+    if (!terms.checked) { allValid = false; alert('Please acknowledge that this is for educational purposes only.'); }
+    if (!privacy.checked) { allValid = false; alert('Please agree to the Privacy Policy and Terms of Service.'); }
+
+    if (allValid) {
+      submitting = true;
+      const button = document.getElementById('registerButton');
+      button.disabled = true;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+      form.submit(); // posts to /register
+    }
+  });
+
+  function validateField(field) {
+    let isValid = true, message = '';
+    const value = field.value.trim();
+    switch(field.id) {
+      case 'name':
+        if (!value) { isValid = false; message = 'Full name is required'; }
+        else if (value.length < 2) { isValid = false; message = 'Name must be at least 2 characters'; }
+        else if (!/^[a-zA-Z\s]+$/.test(value)) { isValid = false; message = 'Name should only contain letters and spaces'; }
+        break;
+      case 'age':
+        const age = parseInt(value);
+        if (!value) { isValid = false; message = 'Age is required'; }
+        else if (age < 8 || age > 12) { isValid = false; message = 'This assessment is designed for children aged 8-12'; }
+        break;
+      case 'email':
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!value) { isValid = false; message = 'Email address is required'; }
+        else if (!emailRegex.test(value)) { isValid = false; message = 'Please enter a valid email address'; }
+        break;
+      case 'password':
+        if (!value) { isValid = false; message = 'Password is required'; }
+        else if (value.length < 6) { isValid = false; message = 'Password must be at least 6 characters'; }
+        break;
+    }
+    if (isValid) {
+      field.classList.remove('is-invalid'); field.classList.add('is-valid');
+      const fb = field.closest('.form-group')?.querySelector('.invalid-feedback'); if (fb) fb.textContent = '';
+    } else {
+      field.classList.remove('is-valid'); field.classList.add('is-invalid');
+      const fb = field.closest('.form-group')?.querySelector('.invalid-feedback'); if (fb) fb.textContent = message;
+    }
+    return isValid;
+  }
+
+  function handleAgeChange(e) {
+    const age = parseInt(e.target.value);
+    const ageInfo = document.getElementById('ageInfo');
+    if (age) {
+      ageInfo.style.display = 'block';
+      if (age >= 8 && age <= 12) {
+        ageInfo.className = 'age-info';
+        ageInfo.innerHTML = '<i class="fas fa-check-circle me-1"></i>Perfect! This assessment is designed for your age group.';
+      } else if (age >= 13 && age <= 15) {
+        ageInfo.className = 'age-info warning';
+        ageInfo.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>You can still take the assessment, but it\'s optimized for ages 8-12.';
+      } else {
+        ageInfo.className = 'age-info error';
+        ageInfo.innerHTML = '<i class="fas fa-times-circle me-1"></i>This assessment is specifically designed for children aged 8-12.';
+      }
+    } else { ageInfo.style.display = 'none'; }
+  }
+
+  function checkPasswordStrength(e) {
+    const password = e.target.value;
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^a-zA-Z0-9]/.test(password)) strength++;
+    const map = {
+      0: ['Very weak password','strength-weak'],
+      1: ['Very weak password','strength-weak'],
+      2: ['Weak password','strength-weak'],
+      3: ['Fair password','strength-fair'],
+      4: ['Good password','strength-good'],
+      5: ['Strong password','strength-strong']
+    };
+    const [text, cls] = map[strength];
+    strengthFill.className = 'strength-fill ' + cls;
+    strengthText.textContent = text;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        padding: 2rem 0;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+    }
+
+    .dashboard-header h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .welcome-message {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+        transition: all 0.3s ease;
+        border-left: 5px solid transparent;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .stat-card.tests-taken {
+        border-left-color: #4CAF50;
+    }
+
+    .stat-card.avg-score {
+        border-left-color: #2196F3;
+    }
+
+    .stat-card.best-score {
+        border-left-color: #FF9800;
+    }
+
+    .stat-card.recent-activity {
+        border-left-color: #9C27B0;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+    }
+
+    .action-section {
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .action-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .card-header.test {
+        background: linear-gradient(135deg, #FF6B6B 0%, #E53E3E 100%);
+    }
+
+    .card-header.info {
+        background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+    }
+
+    .card-header i {
+        font-size: 3rem;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    .card-header h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    .card-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .history-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+    }
+
+    .history-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem 2rem;
+    }
+
+    .history-table {
+        width: 100%;
+        margin: 0;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 1rem;
+        text-align: center;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .history-table th {
+        background: #f8f9fa;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .history-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .score-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: white;
+    }
+
+    .score-excellent {
+        background: linear-gradient(135deg, #4CAF50, #2E7D32);
+    }
+
+    .score-good {
+        background: linear-gradient(135deg, #2196F3, #1565C0);
+    }
+
+    .score-average {
+        background: linear-gradient(135deg, #FF9800, #F57C00);
+    }
+
+    .score-needs-improvement {
+        background: linear-gradient(135deg, #FF6B6B, #E53E3E);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .status-complete {
+        background: #C8E6C9;
+        color: #2E7D32;
+    }
+
+    .status-incomplete {
+        background: #FFCDD2;
+        color: #C62828;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #dee2e6;
+        margin-bottom: 1rem;
+    }
+
+    .progress-overview {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .progress-chart {
+        margin-top: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .action-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .history-table {
+            font-size: 0.8rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1><i class="fas fa-tachometer-alt me-3"></i>Your Assessment Dashboard</h1>
+            <p class="welcome-message">
+                Welcome back, <strong>{{ session.user_name }}</strong>! 
+                Track your cognitive assessment progress and insights.
+            </p>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card tests-taken">
+                <span class="stat-number">{{ stats[0] if stats and stats[0] else 0 }}</span>
+                <div class="stat-label">
+                    <i class="fas fa-clipboard-check me-1"></i>
+                    Tests Completed
+                </div>
+            </div>
+            <div class="stat-card avg-score">
+                <span class="stat-number">{{ "%.1f"|format(stats[1]) if stats and stats[1] else "0.0" }}</span>
+                <div class="stat-label">
+                    <i class="fas fa-chart-line me-1"></i>
+                    Average Score
+                </div>
+            </div>
+            <div class="stat-card best-score">
+                <span class="stat-number">{{ stats[2] if stats and stats[2] else 0 }}</span>
+                <div class="stat-label">
+                    <i class="fas fa-trophy me-1"></i>
+                    Best Score
+                </div>
+            </div>
+            <div class="stat-card recent-activity">
+                <span class="stat-number">{{ "%.1f"|format(stats[4]/60) if stats and stats[4] else "0.0" }}</span>
+                <div class="stat-label">
+                    <i class="fas fa-clock me-1"></i>
+                    Avg Time (min)
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Overview -->
+        {% if stats and stats[0] > 0 %}
+        <div class="progress-overview">
+            <h3 class="section-title">Your Progress Overview</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Performance Trend</h5>
+                    <div class="progress-chart">
+                        <canvas id="progressChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>Assessment Insights</h5>
+                    <ul class="list-unstyled mt-3">
+                        {% if stats[1] >= 85 %}
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Excellent cognitive performance!</li>
+                        <li><i class="fas fa-lightbulb text-warning me-2"></i>Consider advanced challenge activities</li>
+                        {% elif stats[1] >= 70 %}
+                        <li><i class="fas fa-thumbs-up text-success me-2"></i>Good overall performance</li>
+                        <li><i class="fas fa-target text-info me-2"></i>Focus on consistency</li>
+                        {% else %}
+                        <li><i class="fas fa-heart text-danger me-2"></i>Keep practicing - you're improving!</li>
+                        <li><i class="fas fa-users text-info me-2"></i>Consider discussing results with parents/teachers</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="action-section">
+            <h2 class="section-title">What would you like to do today?</h2>
+            <div class="action-cards">
+                <div class="action-card">
+                    <div class="card-header test">
+                        <i class="fas fa-brain"></i>
+                        <h3>Take New Assessment</h3>
+                        <p>Challenge your cognitive skills</p>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            Start a comprehensive ADHD assessment including memory, attention, perception, and logic tests. 
+                            Each test is designed to be engaging and age-appropriate.
+                        </p>
+                        <a href="{{ url_for('start_test') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-play me-2"></i>Start Assessment
+                        </a>
+                    </div>
+                </div>
+
+                <div class="action-card">
+                    <div class="card-header info">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>Learn About ADHD</h3>
+                        <p>Understand your brain better</p>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            Explore helpful information about ADHD, including symptoms, fun facts, and coping strategies. 
+                            Learn how to make the most of your unique brain!
+                        </p>
+                        <a href="{{ url_for('adhd_info') }}" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-book me-2"></i>Learn More
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment History -->
+        <div class="action-section">
+            <h2 class="section-title">Your Assessment History</h2>
+            <div class="history-section">
+                <div class="history-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Assessments
+                    </h4>
+                </div>
+
+                {% if test_history %}
+                <div class="table-responsive">
+                    <table class="history-table table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar me-1"></i>Date</th>
+                                <th><i class="fas fa-brain me-1"></i>Memory</th>
+                                <th><i class="fas fa-crosshairs me-1"></i>Attention</th>
+                                <th><i class="fas fa-eye me-1"></i>Perception</th>
+                                <th><i class="fas fa-puzzle-piece me-1"></i>Logic</th>
+                                <th><i class="fas fa-chart-bar me-1"></i>Total</th>
+                                <th><i class="fas fa-clipboard-check me-1"></i>Status</th>
+                                <th><i class="fas fa-cog me-1"></i>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in test_history %}
+                            <tr>
+                                <td>{{ session[1][:10] }}</td>
+                                <td>
+                                    <span class="score-badge score-{{ 'excellent' if session[2] >= 22 else 'good' if session[2] >= 18 else 'average' if session[2] >= 15 else 'needs-improvement' }}">
+                                        {{ session[2] }}/25
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="score-badge score-{{ 'excellent' if session[3] >= 22 else 'good' if session[3] >= 18 else 'average' if session[3] >= 15 else 'needs-improvement' }}">
+                                        {{ session[3] }}/25
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="score-badge score-{{ 'excellent' if session[4] >= 22 else 'good' if session[4] >= 18 else 'average' if session[4] >= 15 else 'needs-improvement' }}">
+                                        {{ session[4] }}/25
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="score-badge score-{{ 'excellent' if session[5] >= 22 else 'good' if session[5] >= 18 else 'average' if session[5] >= 15 else 'needs-improvement' }}">
+                                        {{ session[5] }}/25
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong class="score-badge score-{{ 'excellent' if session[6] >= 85 else 'good' if session[6] >= 70 else 'average' if session[6] >= 55 else 'needs-improvement' }}">
+                                        {{ session[6] }}/100
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if session[8] %}
+                                        <span class="status-badge status-complete">
+                                            <i class="fas fa-check me-1"></i>Complete
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-incomplete">
+                                            <i class="fas fa-times me-1"></i>Incomplete
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if session[8] %}
+                                    <a href="{{ url_for('download_report', session_id=session[0]) }}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-download me-1"></i>Report
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard"></i>
+                    <h4>No assessments yet</h4>
+                    <p>You haven't taken any assessments yet. Start your first cognitive evaluation to track your progress!</p>
+                    <a href="{{ url_for('start_test') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play me-2"></i>Take Your First Assessment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Simple progress visualization if we have data
+{% if stats and stats[0] > 0 %}
+document.addEventListener('DOMContentLoaded', function() {
+    // This is a placeholder for a simple progress chart
+    // In a full implementation, you'd use Chart.js or similar
+    console.log('Progress chart would be rendered here with assessment data');
+});
+{% endif %}
+</script>
+{% endblock %}

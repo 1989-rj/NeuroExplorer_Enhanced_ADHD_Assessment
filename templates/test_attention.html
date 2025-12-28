@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block title %}Attention Test - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .test-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .test-header {
+        background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .test-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .timer-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .timer-display {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #2196F3;
+        font-family: 'Courier New', monospace;
+    }
+
+    .attention-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 10px;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        min-height: 400px;
+    }
+
+    .attention-target {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        position: relative;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .target-blue {
+        background: linear-gradient(135deg, #2196F3, #1565C0);
+        color: white;
+        box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+    }
+
+    .target-red {
+        background: linear-gradient(135deg, #FF6B6B, #E53E3E);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .target-green {
+        background: linear-gradient(135deg, #4CAF50, #2E7D32);
+        color: white;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .target-yellow {
+        background: linear-gradient(135deg, #FFE66D, #FF9F43);
+        color: var(--dark-color);
+        box-shadow: 0 4px 15px rgba(255, 230, 109, 0.4);
+    }
+
+    .target-purple {
+        background: linear-gradient(135deg, #9C27B0, #6A1B9A);
+        color: white;
+        box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+    }
+
+    .attention-target:hover {
+        transform: scale(1.1);
+        filter: brightness(1.1);
+    }
+
+    .attention-target.clicked {
+        animation: clickPulse 0.3s ease;
+    }
+
+    .attention-target.correct-click {
+        animation: correctPulse 0.5s ease;
+    }
+
+    .attention-target.incorrect-click {
+        animation: incorrectShake 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes clickPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes correctPulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+        70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+    }
+
+    @keyframes incorrectShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .game-stats {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    .stat-item h3 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-targets {
+        background: linear-gradient(135deg, #2196F3, #1565C0);
+        color: white;
+    }
+
+    .stat-distractors {
+        background: linear-gradient(135deg, #FF6B6B, #E53E3E);
+        color: white;
+    }
+
+    .stat-accuracy {
+        background: linear-gradient(135deg, #4CAF50, #2E7D32);
+        color: white;
+    }
+
+    .stat-speed {
+        background: linear-gradient(135deg, #FF9800, #F57C00);
+        color: white;
+    }
+
+    .instructions {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .target-indicator {
+        background: white;
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .current-target {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 0 10px;
+        vertical-align: middle;
+    }
+
+    .round-indicator {
+        background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+        color: white;
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .feedback-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        text-align: center;
+        z-index: 1000;
+        display: none;
+    }
+
+    .feedback-success {
+        border-left: 5px solid #4CAF50;
+    }
+
+    .feedback-error {
+        border-left: 5px solid #FF6B6B;
+    }
+
+    @media (max-width: 768px) {
+        .attention-grid {
+            grid-template-columns: repeat(6, 1fr);
+            max-width: 400px;
+        }
+
+        .attention-target {
+            width: 50px;
+            height: 50px;
+            font-size: 1rem;
+        }
+
+        .game-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-container">
+    <!-- Test Header -->
+    <div class="test-header">
+        <h1><i class="fas fa-crosshairs me-3"></i>Attention Focus Test</h1>
+        <p>Click only on the target color. Ignore all distractions!</p>
+    </div>
+
+    <!-- Timer Display -->
+    <div class="timer-container">
+        <div class="timer-display" id="timerDisplay">4:00</div>
+        <div class="timer-label">Time Remaining</div>
+    </div>
+
+    <!-- Round Indicator -->
+    <div class="round-indicator" id="roundIndicator">
+        <i class="fas fa-play-circle me-2"></i>
+        Get Ready - Round 1 of 3
+    </div>
+
+    <!-- Target Indicator -->
+    <div class="target-indicator" id="targetIndicator">
+        Click on all: <span class="current-target target-blue"></span> <strong>BLUE</strong> targets only!
+    </div>
+
+    <!-- Game Stats -->
+    <div class="game-stats">
+        <div class="stat-item stat-targets">
+            <h3 id="targetsHit">0</h3>
+            <p>Targets Hit</p>
+        </div>
+        <div class="stat-item stat-distractors">
+            <h3 id="distractorsClicked">0</h3>
+            <p>Distractions</p>
+        </div>
+        <div class="stat-item stat-accuracy">
+            <h3 id="accuracyPercent">100%</h3>
+            <p>Accuracy</p>
+        </div>
+        <div class="stat-item stat-speed">
+            <h3 id="avgSpeed">0.0s</h3>
+            <p>Avg Speed</p>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions" id="instructionsPanel">
+        <h3><i class="fas fa-target me-2"></i>Focus Challenge Rules</h3>
+        <p><strong>Round 1:</strong> Click only BLUE circles (ignore red, green, yellow, purple)</p>
+        <p><strong>Round 2:</strong> Click only GREEN circles (ignore all other colors)</p>
+        <p><strong>Round 3:</strong> Click only RED circles (ignore all other colors)</p>
+        <p><strong>Tips:</strong> Stay focused, work quickly but accurately!</p>
+    </div>
+
+    <!-- Attention Grid -->
+    <div class="attention-grid" id="attentionGrid">
+        <!-- Targets will be generated by JavaScript -->
+    </div>
+
+    <!-- Controls -->
+    <div class="controls text-center">
+        <button class="btn btn-primary btn-lg" id="startBtn" onclick="startTest()">
+            <i class="fas fa-play me-2"></i>Start Attention Test
+        </button>
+        <button class="btn btn-warning btn-lg d-none" id="nextRoundBtn" onclick="nextRound()">
+            <i class="fas fa-arrow-right me-2"></i>Next Round
+        </button>
+        <button class="btn btn-success btn-lg d-none" id="finishBtn" onclick="finishTest()">
+            <i class="fas fa-flag-checkered me-2"></i>Complete Test
+        </button>
+    </div>
+
+    <!-- Feedback Panel -->
+    <div class="feedback-panel" id="feedbackPanel">
+        <div id="feedbackContent"></div>
+        <button class="btn btn-primary mt-3" onclick="closeFeedback()">Continue</button>
+    </div>
+</div>
+
+<script>
+class EnhancedAttentionTest {
+    constructor() {
+        this.currentRound = 0;
+        this.totalRounds = 3;
+        this.targetsHit = 0;
+        this.distractorsClicked = 0;
+        this.totalTargets = 0;
+        this.responses = [];
+        this.roundStartTime = null;
+        this.testStartTime = null;
+        this.timeLimit = 240; // 4 minutes total
+        this.timeRemaining = this.timeLimit;
+        this.timerInterval = null;
+        this.gameInterval = null;
+        this.isRoundActive = false;
+        this.reactionTimes = [];
+        this.targetClickTime = null;
+
+        this.targetColors = ['blue', 'green', 'red'];
+        this.distractorColors = ['red', 'green', 'yellow', 'purple'];
+        this.currentTargetColor = '';
+
+        this.updateDisplay();
+    }
+
+    startTest() {
+        this.testStartTime = Date.now();
+        this.startTimer();
+        document.getElementById('startBtn').classList.add('d-none');
+        document.getElementById('instructionsPanel').style.display = 'none';
+        this.nextRound();
+    }
+
+    startTimer() {
+        this.timerInterval = setInterval(() => {
+            this.timeRemaining--;
+            this.updateTimerDisplay();
+
+            if (this.timeRemaining <= 0) {
+                this.finishTest();
+            }
+        }, 1000);
+    }
+
+    updateTimerDisplay() {
+        const minutes = Math.floor(this.timeRemaining / 60);
+        const seconds = this.timeRemaining % 60;
+        const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('timerDisplay').textContent = display;
+
+        const timerElement = document.getElementById('timerDisplay');
+        if (this.timeRemaining <= 30) {
+            timerElement.style.color = '#FF6B6B';
+        } else if (this.timeRemaining <= 60) {
+            timerElement.style.color = '#FF9800';
+        }
+    }
+
+    nextRound() {
+        if (this.currentRound >= this.totalRounds) {
+            this.finishTest();
+            return;
+        }
+
+        this.currentRound++;
+        this.currentTargetColor = this.targetColors[this.currentRound - 1];
+        this.roundStartTime = Date.now();
+        this.isRoundActive = true;
+
+        this.updateRoundDisplay();
+        this.clearGrid();
+        this.startTargetGeneration();
+
+        document.getElementById('nextRoundBtn').classList.add('d-none');
+    }
+
+    updateRoundDisplay() {
+        const roundIndicator = document.getElementById('roundIndicator');
+        const targetIndicator = document.getElementById('targetIndicator');
+
+        roundIndicator.innerHTML = `<i class="fas fa-bullseye me-2"></i>Round ${this.currentRound} of ${this.totalRounds} - Focus Time!`;
+
+        const colorNames = {
+            'blue': 'BLUE',
+            'green': 'GREEN', 
+            'red': 'RED'
+        };
+
+        targetIndicator.innerHTML = `Click on all: <span class="current-target target-${this.currentTargetColor}"></span> <strong>${colorNames[this.currentTargetColor]}</strong> targets only!`;
+    }
+
+    startTargetGeneration() {
+        let roundDuration = 45000; // 45 seconds per round
+        let targetsGenerated = 0;
+        const maxTargets = 25;
+
+        this.gameInterval = setInterval(() => {
+            if (!this.isRoundActive || targetsGenerated >= maxTargets) {
+                this.endRound();
+                return;
+            }
+
+            this.generateTarget();
+            targetsGenerated++;
+        }, 1800); // Generate target every 1.8 seconds
+
+        // End round after duration
+        setTimeout(() => {
+            if (this.isRoundActive) {
+                this.endRound();
+            }
+        }, roundDuration);
+    }
+
+    generateTarget() {
+        const grid = document.getElementById('attentionGrid');
+        const gridCells = 64; // 8x8 grid
+        const occupiedCells = Array.from(grid.children).map(target => 
+            parseInt(target.dataset.position)
+        );
+
+        // Find available positions
+        const availablePositions = [];
+        for (let i = 0; i < gridCells; i++) {
+            if (!occupiedCells.includes(i)) {
+                availablePositions.push(i);
+            }
+        }
+
+        if (availablePositions.length === 0) return;
+
+        // Decide if this should be a target or distractor
+        const isTarget = Math.random() < 0.4; // 40% chance of target
+        let color;
+
+        if (isTarget) {
+            color = this.currentTargetColor;
+            this.totalTargets++;
+        } else {
+            const distractors = this.distractorColors.filter(c => c !== this.currentTargetColor);
+            color = distractors[Math.floor(Math.random() * distractors.length)];
+        }
+
+        // Create target element
+        const target = document.createElement('div');
+        target.className = `attention-target target-${color}`;
+        target.dataset.isTarget = isTarget;
+        target.dataset.color = color;
+        target.onclick = () => this.onTargetClick(target, isTarget);
+
+        // Position the target
+        const position = availablePositions[Math.floor(Math.random() * availablePositions.length)];
+        target.dataset.position = position;
+
+        const row = Math.floor(position / 8);
+        const col = position % 8;
+        target.style.gridRow = row + 1;
+        target.style.gridColumn = col + 1;
+
+        // Add target to grid
+        grid.appendChild(target);
+
+        // Set spawn time for reaction time calculation
+        target.dataset.spawnTime = Date.now();
+
+        // Remove target after some time
+        setTimeout(() => {
+            if (target.parentNode) {
+                target.remove();
+            }
+        }, Math.random() * 3000 + 2000); // Remove after 2-5 seconds
+    }
+
+    onTargetClick(target, isTarget) {
+        const clickTime = Date.now();
+        const spawnTime = parseInt(target.dataset.spawnTime);
+        const reactionTime = (clickTime - spawnTime) / 1000;
+
+        target.classList.add('clicked');
+
+        if (isTarget) {
+            this.targetsHit++;
+            target.classList.add('correct-click');
+            this.reactionTimes.push(reactionTime);
+            this.showQuickFeedback('Great!', 'success');
+        } else {
+            this.distractorsClicked++;
+            target.classList.add('incorrect-click');
+            this.showQuickFeedback('Wrong color!', 'error');
+        }
+
+        // Store response data
+        this.responses.push({
+            round: this.currentRound,
+            isTarget: isTarget,
+            color: target.dataset.color,
+            reactionTime: reactionTime,
+            correct: isTarget,
+            timestamp: clickTime - this.testStartTime
+        });
+
+        // Remove target after animation
+        setTimeout(() => {
+            if (target.parentNode) {
+                target.remove();
+            }
+        }, 500);
+
+        this.updateStats();
+    }
+
+    showQuickFeedback(message, type) {
+        const feedback = document.createElement('div');
+        feedback.className = `quick-feedback feedback-${type}`;
+        feedback.textContent = message;
+        feedback.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? '#4CAF50' : '#FF6B6B'};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+        `;
+
+        document.body.appendChild(feedback);
+
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                feedback.remove();
+            }
+        }, 1500);
+    }
+
+    endRound() {
+        this.isRoundActive = false;
+        clearInterval(this.gameInterval);
+        this.clearGrid();
+
+        if (this.currentRound >= this.totalRounds) {
+            setTimeout(() => {
+                document.getElementById('finishBtn').classList.remove('d-none');
+            }, 1000);
+        } else {
+            setTimeout(() => {
+                document.getElementById('nextRoundBtn').classList.remove('d-none');
+            }, 1000);
+        }
+
+        this.showRoundFeedback();
+    }
+
+    showRoundFeedback() {
+        const roundAccuracy = this.totalTargets > 0 ? 
+            Math.round((this.targetsHit / this.totalTargets) * 100) : 100;
+
+        const avgReactionTime = this.reactionTimes.length > 0 ?
+            (this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length).toFixed(2) : '0.0';
+
+        const feedbackContent = `
+            <h3>Round ${this.currentRound} Complete!</h3>
+            <div class="row mt-3">
+                <div class="col-6">
+                    <h4>${this.targetsHit}</h4>
+                    <p>Targets Hit</p>
+                </div>
+                <div class="col-6">
+                    <h4>${roundAccuracy}%</h4>
+                    <p>Accuracy</p>
+                </div>
+            </div>
+            <p class="mt-2">Average reaction time: ${avgReactionTime} seconds</p>
+        `;
+
+        document.getElementById('feedbackContent').innerHTML = feedbackContent;
+        const panel = document.getElementById('feedbackPanel');
+        panel.className = `feedback-panel ${roundAccuracy >= 80 ? 'feedback-success' : 'feedback-error'}`;
+        panel.style.display = 'block';
+    }
+
+    closeFeedback() {
+        document.getElementById('feedbackPanel').style.display = 'none';
+    }
+
+    clearGrid() {
+        const grid = document.getElementById('attentionGrid');
+        grid.innerHTML = '';
+    }
+
+    updateStats() {
+        document.getElementById('targetsHit').textContent = this.targetsHit;
+        document.getElementById('distractorsClicked').textContent = this.distractorsClicked;
+
+        const totalClicks = this.targetsHit + this.distractorsClicked;
+        const accuracy = totalClicks > 0 ? Math.round((this.targetsHit / totalClicks) * 100) : 100;
+        document.getElementById('accuracyPercent').textContent = `${accuracy}%`;
+
+        const avgSpeed = this.reactionTimes.length > 0 ?
+            (this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length).toFixed(1) : '0.0';
+        document.getElementById('avgSpeed').textContent = `${avgSpeed}s`;
+    }
+
+    updateDisplay() {
+        this.updateStats();
+    }
+
+    async finishTest() {
+        clearInterval(this.timerInterval);
+        clearInterval(this.gameInterval);
+        this.isRoundActive = false;
+
+        const totalScore = Math.round((this.targetsHit / Math.max(this.totalTargets, 1)) * 25);
+        const testData = {
+            test_type: 'attention',
+            score: totalScore,
+            responses: this.responses,
+            total_time: Math.round((Date.now() - this.testStartTime) / 1000)
+        };
+
+        try {
+            const response = await fetch('/submit_test_result', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(testData)
+            });
+
+            if (response.ok) {
+                alert(`Attention test complete! Your score: ${totalScore}/25`);
+                window.location.href = '/test/perception';
+            } else {
+                console.error('Error submitting test results');
+                alert('Error saving results. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error saving results. Please try again.');
+        }
+    }
+}
+
+// Initialize the test when page loads
+let attentionTest;
+document.addEventListener('DOMContentLoaded', function() {
+    attentionTest = new EnhancedAttentionTest();
+});
+
+function startTest() {
+    attentionTest.startTest();
+}
+
+function nextRound() {
+    attentionTest.nextRound();
+}
+
+function finishTest() {
+    attentionTest.finishTest();
+}
+
+function closeFeedback() {
+    attentionTest.closeFeedback();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,642 @@
+{% extends "base.html" %}
+
+{% block title %}ADHD Information - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-container {
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 90vh;
+    }
+
+    .info-header {
+        background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .info-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 2px, transparent 2px);
+        background-size: 30px 30px;
+        animation: drift 15s linear infinite;
+    }
+
+    @keyframes drift {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(-30px, -30px); }
+    }
+
+    .info-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .info-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .info-subtitle {
+        font-size: 1.3rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .stat-box {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .card-header.symptoms {
+        background: linear-gradient(135deg, #FF6B6B 0%, #E53E3E 100%);
+        color: white;
+    }
+
+    .card-header.facts {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+    }
+
+    .card-header.strategies {
+        background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+        color: white;
+    }
+
+    .card-header.myths {
+        background: linear-gradient(135deg, #9C27B0 0%, #6A1B9A 100%);
+        color: white;
+    }
+
+    .card-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .card-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-subtitle {
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .info-list li {
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: flex-start;
+        line-height: 1.6;
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list li:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        margin-right: 1rem;
+        margin-top: 0.6rem;
+        flex-shrink: 0;
+    }
+
+    .symptoms-list li:before { background: #FF6B6B; }
+    .facts-list li:before { background: #4CAF50; }
+    .strategies-list li:before { background: #2196F3; }
+    .myths-list li:before { background: #9C27B0; }
+
+    .myth-item {
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #9C27B0;
+    }
+
+    .myth-title {
+        font-weight: 700;
+        color: #9C27B0;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .myth-reality {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .help-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 3rem;
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .help-section h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .help-section p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .help-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .help-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        padding: 1rem 2rem;
+        border-radius: var(--border-radius);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .help-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .resources-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        padding: 2.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .section-title::after {
+        content: '';
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        display: block;
+        margin: 1rem auto 0;
+        border-radius: 2px;
+    }
+
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .resource-card {
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border-top: 3px solid var(--primary-color);
+    }
+
+    .resource-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        background: white;
+    }
+
+    .resource-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .resource-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .resource-description {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .disclaimer-section {
+        background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+        border: 1px solid #FF9800;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .disclaimer-section h3 {
+        color: #F57C00;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .disclaimer-section p {
+        color: #E65100;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        .info-title {
+            font-size: 2rem;
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .help-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .resources-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="info-container">
+    <div class="container">
+        <!-- Info Header -->
+        <div class="info-header">
+            <div class="info-header-content">
+                <h1 class="info-title">
+                    <i class="fas fa-brain me-3"></i>
+                    Understanding ADHD
+                </h1>
+                <p class="info-subtitle">
+                    Learn about Attention Deficit Hyperactivity Disorder (ADHD) in children - 
+                    symptoms, facts, and helpful strategies for parents, teachers, and kids.
+                </p>
+
+                <div class="quick-stats">
+                    <div class="stat-box">
+                        <span class="stat-number">1 in 10</span>
+                        <div class="stat-label">Children affected</div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">6.1M</span>
+                        <div class="stat-label">US children diagnosed</div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">3 Types</span>
+                        <div class="stat-label">Main categories</div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">100%</span>
+                        <div class="stat-label">Manageable with support</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Symptoms Card -->
+            <div class="info-card">
+                <div class="card-header symptoms">
+                    <i class="fas fa-list-ul card-icon"></i>
+                    <h2 class="card-title">Common Symptoms</h2>
+                    <p class="card-subtitle">Signs that may indicate ADHD</p>
+                </div>
+                <div class="card-body">
+                    <ul class="info-list symptoms-list">
+                        {% for symptom in info.symptoms %}
+                        <li>{{ symptom }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Fun Facts Card -->
+            <div class="info-card">
+                <div class="card-header facts">
+                    <i class="fas fa-lightbulb card-icon"></i>
+                    <h2 class="card-title">Important Facts</h2>
+                    <p class="card-subtitle">What you should know about ADHD</p>
+                </div>
+                <div class="card-body">
+                    <ul class="info-list facts-list">
+                        {% for fact in info.fun_facts %}
+                        <li>{{ fact }}</li>
+                        {% endfor %}
+                        <li>ADHD affects boys and girls differently, but both can have it</li>
+                        <li>Early identification and support lead to better outcomes</li>
+                        <li>ADHD symptoms can change over time and with proper support</li>
+                        <li>Many people with ADHD are creative, energetic, and innovative</li>
+                        <li>ADHD is a real neurological condition, not a character flaw</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Coping Strategies Card -->
+            <div class="info-card">
+                <div class="card-header strategies">
+                    <i class="fas fa-tools card-icon"></i>
+                    <h2 class="card-title">Helpful Strategies</h2>
+                    <p class="card-subtitle">Ways to support children with ADHD</p>
+                </div>
+                <div class="card-body">
+                    <ul class="info-list strategies-list">
+                        {% for strategy in info.coping_strategies %}
+                        <li>{{ strategy }}</li>
+                        {% endfor %}
+                        <li>Provide clear, consistent expectations and rules</li>
+                        <li>Use positive reinforcement and praise effort</li>
+                        <li>Allow for movement breaks during focused activities</li>
+                        <li>Create quiet, organized spaces for homework</li>
+                        <li>Maintain open communication with teachers and healthcare providers</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Myths & Misconceptions Card -->
+            <div class="info-card">
+                <div class="card-header myths">
+                    <i class="fas fa-times-circle card-icon"></i>
+                    <h2 class="card-title">Myths vs Reality</h2>
+                    <p class="card-subtitle">Common misconceptions about ADHD</p>
+                </div>
+                <div class="card-body">
+                    <div class="myth-item">
+                        <div class="myth-title">❌ Myth: ADHD is caused by too much sugar</div>
+                        <div class="myth-reality">✅ Reality: ADHD is a neurological condition with genetic and environmental factors</div>
+                    </div>
+
+                    <div class="myth-item">
+                        <div class="myth-title">❌ Myth: Kids with ADHD can't focus on anything</div>
+                        <div class="myth-reality">✅ Reality: Children with ADHD can hyperfocus on activities they enjoy</div>
+                    </div>
+
+                    <div class="myth-item">
+                        <div class="myth-title">❌ Myth: ADHD only affects boys</div>
+                        <div class="myth-reality">✅ Reality: ADHD affects both boys and girls, but may present differently</div>
+                    </div>
+
+                    <div class="myth-item">
+                        <div class="myth-title">❌ Myth: Children outgrow ADHD</div>
+                        <div class="myth-reality">✅ Reality: ADHD often continues into adulthood, but symptoms can be managed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help and Assessment Section -->
+        <div class="help-section">
+            <h2><i class="fas fa-hands-helping me-3"></i>Ready to Learn More?</h2>
+            <p>
+                Take our comprehensive assessment to better understand cognitive strengths and areas 
+                for growth. Our tools are designed to provide valuable insights for parents, 
+                educators, and healthcare professionals.
+            </p>
+            <div class="help-buttons">
+                {% if session.user_id %}
+                <a href="{{ url_for('start_test') }}" class="help-btn">
+                    <i class="fas fa-brain me-2"></i>Take Assessment
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="help-btn">
+                    <i class="fas fa-tachometer-alt me-2"></i>View Dashboard
+                </a>
+                {% else %}
+                <a href="{{ url_for('register') }}" class="help-btn">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </a>
+                <a href="{{ url_for('login') }}" class="help-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Resources Section -->
+        <div class="resources-section">
+            <h2 class="section-title">Additional Resources</h2>
+
+            <div class="resources-grid">
+                <div class="resource-card">
+                    <i class="fas fa-user-md resource-icon"></i>
+                    <h4 class="resource-title">Healthcare Providers</h4>
+                    <p class="resource-description">
+                        Consult with pediatricians, child psychologists, or psychiatrists for 
+                        professional evaluation and treatment options.
+                    </p>
+                </div>
+
+                <div class="resource-card">
+                    <i class="fas fa-graduation-cap resource-icon"></i>
+                    <h4 class="resource-title">Educational Support</h4>
+                    <p class="resource-description">
+                        Work with teachers and school counselors to develop appropriate 
+                        accommodations and learning strategies.
+                    </p>
+                </div>
+
+                <div class="resource-card">
+                    <i class="fas fa-users resource-icon"></i>
+                    <h4 class="resource-title">Support Groups</h4>
+                    <p class="resource-description">
+                        Connect with other families facing similar challenges through local 
+                        or online ADHD support communities.
+                    </p>
+                </div>
+
+                <div class="resource-card">
+                    <i class="fas fa-book resource-icon"></i>
+                    <h4 class="resource-title">Educational Materials</h4>
+                    <p class="resource-description">
+                        Access books, articles, and online resources about ADHD management 
+                        strategies and success stories.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer-section">
+            <h3><i class="fas fa-exclamation-triangle me-2"></i>Important Disclaimer</h3>
+            <p>
+                <strong>This information is for educational purposes only and does not replace professional medical advice.</strong> 
+                If you suspect your child may have ADHD, please consult with qualified healthcare professionals for proper 
+                evaluation, diagnosis, and treatment recommendations. Our assessment tools are designed to provide insights 
+                but are not diagnostic instruments.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add interactive effects
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stat numbers
+    const statNumbers = document.querySelectorAll('.stat-number');
+
+    const observerOptions = {
+        threshold: 0.5,
+        rootMargin: '0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStatNumber(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    statNumbers.forEach(stat => {
+        observer.observe(stat);
+    });
+
+    function animateStatNumber(element) {
+        const text = element.textContent;
+        const isNumeric = /^[0-9.]+/.test(text);
+
+        if (isNumeric) {
+            const finalValue = parseFloat(text);
+            let currentValue = 0;
+            const increment = finalValue / 30;
+
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    element.textContent = text; // Restore original text
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(currentValue).toString();
+                }
+            }, 50);
+        }
+    }
+
+    // Add subtle animations to cards
+    const cards = document.querySelectorAll('.info-card, .resource-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

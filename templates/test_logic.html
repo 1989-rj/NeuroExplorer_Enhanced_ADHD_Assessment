@@ -1,0 +1,956 @@
+{% extends "base.html" %}
+
+{% block title %}Logic Test - NeuroExplorer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .test-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .test-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .test-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .timer-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .timer-display {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #4CAF50;
+        font-family: 'Courier New', monospace;
+    }
+
+    .logic-problem {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 2rem;
+    }
+
+    .problem-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .sequence-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+
+    .logic-item {
+        width: 100px;
+        height: 100px;
+        border: 3px solid #ddd;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .logic-item.number {
+        background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+        color: white;
+    }
+
+    .logic-item.shape {
+        background: linear-gradient(135deg, #9C27B0 0%, #6A1B9A 100%);
+        color: white;
+    }
+
+    .logic-item.pattern {
+        background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+        color: white;
+    }
+
+    .logic-item.mystery {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        border: 3px dashed #34495e;
+        animation: pulse 1.5s infinite;
+        font-size: 3rem;
+    }
+
+    .logic-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        max-width: 500px;
+        margin: 0 auto 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+    }
+
+    .grid-cell {
+        width: 100px;
+        height: 100px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        background: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .grid-cell:hover {
+        border-color: #4CAF50;
+        transform: scale(1.05);
+    }
+
+    .grid-cell.filled {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+    }
+
+    .grid-cell.empty {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-style: dashed;
+    }
+
+    .answer-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 20px;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .option-button {
+        padding: 1.5rem;
+        border: 3px solid #ddd;
+        border-radius: var(--border-radius);
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .option-button:hover {
+        border-color: #4CAF50;
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .option-button.selected {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+        border-color: #1B5E20;
+        transform: scale(1.05);
+    }
+
+    .option-button.correct {
+        background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        color: white;
+        border-color: #1B5E20;
+        animation: correctPulse 0.5s ease;
+    }
+
+    .option-button.incorrect {
+        background: linear-gradient(135deg, #FF6B6B 0%, #E53E3E 100%);
+        color: white;
+        border-color: #C62828;
+        animation: shake 0.5s ease;
+    }
+
+    .problem-explanation {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .analogy-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+
+    .analogy-part {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .analogy-item {
+        width: 80px;
+        height: 80px;
+        border: 3px solid #ddd;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+        color: white;
+    }
+
+    .analogy-operator {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--text-primary);
+        margin: 0 10px;
+    }
+
+    .progress-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+    }
+
+    .question-counter {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .difficulty-indicator {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-left: 1rem;
+    }
+
+    .difficulty-easy { background: #C8E6C9; color: #2E7D32; }
+    .difficulty-medium { background: #FFE0B2; color: #F57C00; }
+    .difficulty-hard { background: #FFCDD2; color: #C62828; }
+
+    .score-display {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .score-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #4CAF50;
+    }
+
+    .hint-panel {
+        background: linear-gradient(135deg, #FFE66D 0%, #FF9F43 100%);
+        color: var(--dark-color);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 1rem;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.6; }
+        50% { opacity: 1; }
+        100% { opacity: 0.6; }
+    }
+
+    @keyframes correctPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .math-problem {
+        font-size: 1.8rem;
+        text-align: center;
+        margin: 2rem 0;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: var(--border-radius);
+        border-left: 5px solid #4CAF50;
+    }
+
+    @media (max-width: 768px) {
+        .sequence-container,
+        .analogy-container {
+            gap: 10px;
+        }
+
+        .logic-item,
+        .analogy-item {
+            width: 70px;
+            height: 70px;
+            font-size: 1.8rem;
+        }
+
+        .answer-options {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .option-button {
+            font-size: 1.2rem;
+            min-height: 100px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-container">
+    <!-- Test Header -->
+    <div class="test-header">
+        <h1><i class="fas fa-brain me-3"></i>Logic & Reasoning Test</h1>
+        <p>Solve puzzles, complete patterns, and think logically!</p>
+    </div>
+
+    <!-- Timer Display -->
+    <div class="timer-container">
+        <div class="timer-display" id="timerDisplay">8:00</div>
+        <div class="timer-label">Time Remaining</div>
+    </div>
+
+    <!-- Progress Container -->
+    <div class="progress-container">
+        <div class="question-counter">
+            Problem <span id="currentQuestion">1</span> of <span id="totalQuestions">18</span>
+            <span class="difficulty-indicator difficulty-easy" id="difficultyIndicator">Easy</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" role="progressbar" 
+                 style="width: 0%; background: linear-gradient(90deg, #4CAF50, #2E7D32);"></div>
+        </div>
+    </div>
+
+    <!-- Score Display -->
+    <div class="score-display">
+        <div>Current Score</div>
+        <div class="score-number" id="scoreDisplay">0</div>
+        <div class="mt-2"><small>Logical Thinking: <span id="accuracyDisplay">100%</span></small></div>
+    </div>
+
+    <!-- Logic Problem Container -->
+    <div class="logic-problem" id="problemContainer">
+        <div class="problem-title" id="problemTitle">
+            Ready to challenge your logical thinking?
+        </div>
+
+        <!-- Hint Panel -->
+        <div class="hint-panel" id="hintPanel">
+            <i class="fas fa-lightbulb me-2"></i>
+            <span id="hintText">Look for patterns and use logical reasoning!</span>
+        </div>
+
+        <!-- Number Sequence Problems -->
+        <div id="sequenceProblem" class="d-none">
+            <div class="problem-explanation">
+                Find the missing number in the sequence
+            </div>
+            <div class="sequence-container" id="sequenceContainer">
+                <!-- Sequence items will be generated -->
+            </div>
+        </div>
+
+        <!-- Pattern Problems -->
+        <div id="patternProblem" class="d-none">
+            <div class="problem-explanation">
+                Complete the logical pattern
+            </div>
+            <div class="logic-grid" id="patternGrid">
+                <!-- Pattern grid will be generated -->
+            </div>
+        </div>
+
+        <!-- Analogy Problems -->
+        <div id="analogyProblem" class="d-none">
+            <div class="problem-explanation">
+                Find the logical relationship
+            </div>
+            <div class="analogy-container" id="analogyContainer">
+                <!-- Analogy items will be generated -->
+            </div>
+        </div>
+
+        <!-- Math Problems -->
+        <div id="mathProblem" class="d-none">
+            <div class="problem-explanation">
+                Solve the mathematical logic problem
+            </div>
+            <div class="math-problem" id="mathContainer">
+                <!-- Math problem will be generated -->
+            </div>
+        </div>
+
+        <!-- Answer Options -->
+        <div class="answer-options" id="answerOptions">
+            <!-- Options will be generated -->
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls text-center">
+        <button class="btn btn-primary btn-lg" id="startBtn" onclick="startTest()">
+            <i class="fas fa-play me-2"></i>Start Logic Test
+        </button>
+        <button class="btn btn-warning btn-lg d-none" id="nextBtn" onclick="nextQuestion()">
+            <i class="fas fa-arrow-right me-2"></i>Next Problem
+        </button>
+        <button class="btn btn-success btn-lg d-none" id="finishBtn" onclick="finishTest()">
+            <i class="fas fa-flag-checkered me-2"></i>Complete Test
+        </button>
+    </div>
+</div>
+
+<script>
+class EnhancedLogicTest {
+    constructor() {
+        this.currentQuestion = 0;
+        this.totalQuestions = 18;
+        this.score = 0;
+        this.correctAnswers = 0;
+        this.responses = [];
+        this.testStartTime = null;
+        this.questionStartTime = null;
+        this.timeLimit = 480; // 8 minutes
+        this.timeRemaining = this.timeLimit;
+        this.timerInterval = null;
+        this.currentDifficulty = 1;
+        this.selectedAnswer = null;
+        this.currentCorrectAnswer = null;
+
+        this.problemTypes = ['sequence', 'pattern', 'analogy', 'math'];
+        this.updateDisplay();
+    }
+
+    startTest() {
+        this.testStartTime = Date.now();
+        this.startTimer();
+        document.getElementById('startBtn').classList.add('d-none');
+        this.nextQuestion();
+    }
+
+    startTimer() {
+        this.timerInterval = setInterval(() => {
+            this.timeRemaining--;
+            this.updateTimerDisplay();
+
+            if (this.timeRemaining <= 0) {
+                this.finishTest();
+            }
+        }, 1000);
+    }
+
+    updateTimerDisplay() {
+        const minutes = Math.floor(this.timeRemaining / 60);
+        const seconds = this.timeRemaining % 60;
+        const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('timerDisplay').textContent = display;
+
+        const timerElement = document.getElementById('timerDisplay');
+        if (this.timeRemaining <= 60) {
+            timerElement.style.color = '#FF6B6B';
+        } else if (this.timeRemaining <= 180) {
+            timerElement.style.color = '#FF9800';
+        }
+    }
+
+    nextQuestion() {
+        if (this.currentQuestion >= this.totalQuestions) {
+            this.finishTest();
+            return;
+        }
+
+        this.currentQuestion++;
+        this.questionStartTime = Date.now();
+        this.selectedAnswer = null;
+        this.updateDifficulty();
+        this.generateProblem();
+        this.updateDisplay();
+
+        document.getElementById('nextBtn').classList.add('d-none');
+    }
+
+    updateDifficulty() {
+        const successRate = this.correctAnswers / Math.max(this.currentQuestion - 1, 1);
+
+        if (successRate >= 0.75 && this.currentQuestion > 4) {
+            this.currentDifficulty = Math.min(this.currentDifficulty + 1, 3);
+        } else if (successRate < 0.4 && this.currentQuestion > 3) {
+            this.currentDifficulty = Math.max(this.currentDifficulty - 1, 1);
+        }
+
+        const indicator = document.getElementById('difficultyIndicator');
+        indicator.className = 'difficulty-indicator ';
+
+        switch(this.currentDifficulty) {
+            case 1:
+                indicator.className += 'difficulty-easy';
+                indicator.textContent = 'Easy';
+                break;
+            case 2:
+                indicator.className += 'difficulty-medium';
+                indicator.textContent = 'Medium';
+                break;
+            case 3:
+                indicator.className += 'difficulty-hard';
+                indicator.textContent = 'Hard';
+                break;
+        }
+    }
+
+    generateProblem() {
+        // Hide all problem types
+        this.problemTypes.forEach(type => {
+            document.getElementById(`${type}Problem`).classList.add('d-none');
+        });
+
+        // Select problem type based on difficulty
+        let availableTypes;
+        switch(this.currentDifficulty) {
+            case 1:
+                availableTypes = ['sequence', 'pattern'];
+                break;
+            case 2:
+                availableTypes = ['sequence', 'pattern', 'analogy'];
+                break;
+            case 3:
+                availableTypes = ['sequence', 'pattern', 'analogy', 'math'];
+                break;
+        }
+
+        const problemType = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+
+        switch(problemType) {
+            case 'sequence':
+                this.generateSequenceProblem();
+                break;
+            case 'pattern':
+                this.generatePatternProblem();
+                break;
+            case 'analogy':
+                this.generateAnalogyProblem();
+                break;
+            case 'math':
+                this.generateMathProblem();
+                break;
+        }
+    }
+
+    generateSequenceProblem() {
+        document.getElementById('sequenceProblem').classList.remove('d-none');
+        document.getElementById('problemTitle').textContent = 'Number Sequence Challenge';
+        document.getElementById('hintText').textContent = 'Find the pattern in the numbers!';
+
+        const container = document.getElementById('sequenceContainer');
+        container.innerHTML = '';
+
+        let sequence = [];
+        let correctAnswer = 0;
+
+        if (this.currentDifficulty === 1) {
+            // Simple arithmetic sequence
+            const start = Math.floor(Math.random() * 10) + 1;
+            const diff = Math.floor(Math.random() * 5) + 2;
+            sequence = [start, start + diff, start + 2*diff, start + 3*diff];
+            correctAnswer = start + 4*diff;
+        } else if (this.currentDifficulty === 2) {
+            // Geometric or quadratic sequence
+            if (Math.random() < 0.5) {
+                // Geometric
+                const start = Math.floor(Math.random() * 5) + 2;
+                const ratio = 2;
+                sequence = [start, start * ratio, start * ratio * ratio, start * ratio * ratio * ratio];
+                correctAnswer = start * Math.pow(ratio, 4);
+            } else {
+                // Square sequence
+                const start = Math.floor(Math.random() * 4) + 1;
+                sequence = [start*start, (start+1)*(start+1), (start+2)*(start+2), (start+3)*(start+3)];
+                correctAnswer = (start+4)*(start+4);
+            }
+        } else {
+            // Complex patterns
+            const start = Math.floor(Math.random() * 5) + 1;
+            sequence = [start, start*2+1, (start*2+1)*2+1, ((start*2+1)*2+1)*2+1];
+            correctAnswer = (((start*2+1)*2+1)*2+1)*2+1;
+        }
+
+        // Display sequence
+        sequence.forEach(num => {
+            const item = document.createElement('div');
+            item.className = 'logic-item number';
+            item.textContent = num;
+            container.appendChild(item);
+        });
+
+        // Add mystery item
+        const mystery = document.createElement('div');
+        mystery.className = 'logic-item mystery';
+        mystery.textContent = '?';
+        container.appendChild(mystery);
+
+        this.generateAnswerOptions(correctAnswer, 'number');
+        this.currentCorrectAnswer = correctAnswer;
+    }
+
+    generatePatternProblem() {
+        document.getElementById('patternProblem').classList.remove('d-none');
+        document.getElementById('problemTitle').textContent = 'Visual Logic Pattern';
+        document.getElementById('hintText').textContent = 'Find the logical arrangement!';
+
+        const grid = document.getElementById('patternGrid');
+        grid.innerHTML = '';
+
+        // Generate 4x4 grid with logical pattern
+        const patterns = [
+            { filled: [0, 2, 8, 10], missing: 5, answer: 'center' },
+            { filled: [0, 1, 4, 5, 8, 9, 12, 13], missing: 6, answer: 'diagonal' },
+            { filled: [1, 2, 4, 7, 8, 11, 13, 14], missing: 9, answer: 'corner' }
+        ];
+
+        const selectedPattern = patterns[Math.floor(Math.random() * patterns.length)];
+        const correctAnswer = selectedPattern.answer;
+
+        for (let i = 0; i < 16; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+
+            if (selectedPattern.filled.includes(i)) {
+                cell.classList.add('filled');
+                cell.textContent = '●';
+            } else if (i === selectedPattern.missing) {
+                cell.classList.add('empty');
+                cell.textContent = '?';
+            } else {
+                cell.classList.add('empty');
+            }
+
+            grid.appendChild(cell);
+        }
+
+        this.generateAnswerOptions(correctAnswer, 'pattern');
+        this.currentCorrectAnswer = correctAnswer;
+    }
+
+    generateAnalogyProblem() {
+        document.getElementById('analogyProblem').classList.remove('d-none');
+        document.getElementById('problemTitle').textContent = 'Logic Analogy';
+        document.getElementById('hintText').textContent = 'Find the relationship pattern!';
+
+        const container = document.getElementById('analogyContainer');
+        container.innerHTML = '';
+
+        // Create analogy: A is to B as C is to ?
+        const analogies = [
+            { a: '2', b: '4', c: '3', answer: '6', type: 'multiply by 2' },
+            { a: '1', b: '4', c: '2', answer: '8', type: 'square and double' },
+            { a: '5', b: '10', c: '7', answer: '14', type: 'double' }
+        ];
+
+        const selectedAnalogy = analogies[Math.floor(Math.random() * analogies.length)];
+
+        // First part: A is to B
+        const partA = document.createElement('div');
+        partA.className = 'analogy-part';
+
+        const itemA = document.createElement('div');
+        itemA.className = 'analogy-item';
+        itemA.textContent = selectedAnalogy.a;
+
+        const operator1 = document.createElement('div');
+        operator1.className = 'analogy-operator';
+        operator1.textContent = 'is to';
+
+        const itemB = document.createElement('div');
+        itemB.className = 'analogy-item';
+        itemB.textContent = selectedAnalogy.b;
+
+        partA.appendChild(itemA);
+        partA.appendChild(operator1);
+        partA.appendChild(itemB);
+
+        // As operator
+        const asOperator = document.createElement('div');
+        asOperator.className = 'analogy-operator';
+        asOperator.textContent = 'as';
+        asOperator.style.fontSize = '1.5rem';
+
+        // Second part: C is to ?
+        const partB = document.createElement('div');
+        partB.className = 'analogy-part';
+
+        const itemC = document.createElement('div');
+        itemC.className = 'analogy-item';
+        itemC.textContent = selectedAnalogy.c;
+
+        const operator2 = document.createElement('div');
+        operator2.className = 'analogy-operator';
+        operator2.textContent = 'is to';
+
+        const mystery = document.createElement('div');
+        mystery.className = 'analogy-item';
+        mystery.style.background = 'linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%)';
+        mystery.style.border = '3px dashed #34495e';
+        mystery.style.animation = 'pulse 1.5s infinite';
+        mystery.textContent = '?';
+
+        partB.appendChild(itemC);
+        partB.appendChild(operator2);
+        partB.appendChild(mystery);
+
+        container.appendChild(partA);
+        container.appendChild(asOperator);
+        container.appendChild(partB);
+
+        this.generateAnswerOptions(parseInt(selectedAnalogy.answer), 'number');
+        this.currentCorrectAnswer = parseInt(selectedAnalogy.answer);
+    }
+
+    generateMathProblem() {
+        document.getElementById('mathProblem').classList.remove('d-none');
+        document.getElementById('problemTitle').textContent = 'Mathematical Logic';
+        document.getElementById('hintText').textContent = 'Use math and logic together!';
+
+        const container = document.getElementById('mathContainer');
+
+        const problems = [
+            {
+                problem: "If 2 + 3 = 10, 4 + 5 = 18, then 6 + 7 = ?",
+                answer: 26,
+                explanation: "(first × second) × 2"
+            },
+            {
+                problem: "If A = 1, B = 4, C = 9, then D = ?",
+                answer: 16,
+                explanation: "Letters represent square numbers"
+            },
+            {
+                problem: "What comes next: 1, 1, 2, 3, 5, 8, ?",
+                answer: 13,
+                explanation: "Fibonacci sequence"
+            }
+        ];
+
+        const selectedProblem = problems[Math.floor(Math.random() * problems.length)];
+
+        container.textContent = selectedProblem.problem;
+
+        this.generateAnswerOptions(selectedProblem.answer, 'number');
+        this.currentCorrectAnswer = selectedProblem.answer;
+    }
+
+    generateAnswerOptions(correctAnswer, type) {
+        const optionsContainer = document.getElementById('answerOptions');
+        optionsContainer.innerHTML = '';
+
+        let options = [correctAnswer];
+
+        // Generate wrong options based on type
+        if (type === 'number') {
+            while (options.length < 4) {
+                let wrongOption;
+                if (typeof correctAnswer === 'number') {
+                    wrongOption = correctAnswer + Math.floor(Math.random() * 20) - 10;
+                    if (wrongOption !== correctAnswer && wrongOption > 0 && !options.includes(wrongOption)) {
+                        options.push(wrongOption);
+                    }
+                }
+            }
+        } else if (type === 'pattern') {
+            options = ['center', 'corner', 'edge', 'diagonal'];
+        }
+
+        // Shuffle options
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        // Create option buttons
+        options.forEach(option => {
+            const button = document.createElement('div');
+            button.className = 'option-button';
+            button.textContent = option;
+            button.onclick = () => this.selectAnswer(button, option);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    selectAnswer(button, answer) {
+        // Clear previous selections
+        document.querySelectorAll('.option-button').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+
+        button.classList.add('selected');
+        this.selectedAnswer = answer;
+
+        setTimeout(() => {
+            this.submitAnswer();
+        }, 500);
+    }
+
+    submitAnswer() {
+        if (this.selectedAnswer === null) return;
+
+        const responseTime = (Date.now() - this.questionStartTime) / 1000;
+        const isCorrect = this.selectedAnswer === this.currentCorrectAnswer;
+
+        if (isCorrect) {
+            this.score++;
+            this.correctAnswers++;
+        }
+
+        // Visual feedback
+        document.querySelectorAll('.option-button').forEach(btn => {
+            if (btn.textContent == this.currentCorrectAnswer) {
+                btn.classList.add('correct');
+            } else if (btn.textContent == this.selectedAnswer && !isCorrect) {
+                btn.classList.add('incorrect');
+            }
+        });
+
+        // Store response
+        this.responses.push({
+            question: this.currentQuestion,
+            correct: isCorrect,
+            time: responseTime,
+            expected: this.currentCorrectAnswer,
+            answer: this.selectedAnswer,
+            difficulty: this.currentDifficulty
+        });
+
+        this.updateScoreDisplay();
+        this.prepareNextQuestion();
+    }
+
+    prepareNextQuestion() {
+        setTimeout(() => {
+            if (this.currentQuestion >= this.totalQuestions) {
+                document.getElementById('finishBtn').classList.remove('d-none');
+            } else {
+                document.getElementById('nextBtn').classList.remove('d-none');
+            }
+        }, 2000);
+    }
+
+    updateDisplay() {
+        document.getElementById('currentQuestion').textContent = this.currentQuestion;
+        document.getElementById('totalQuestions').textContent = this.totalQuestions;
+
+        const progress = (this.currentQuestion / this.totalQuestions) * 100;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    updateScoreDisplay() {
+        document.getElementById('scoreDisplay').textContent = this.score;
+        const accuracy = this.currentQuestion > 0 ? 
+            Math.round((this.correctAnswers / this.currentQuestion) * 100) : 100;
+        document.getElementById('accuracyDisplay').textContent = `${accuracy}%`;
+    }
+
+    async finishTest() {
+        clearInterval(this.timerInterval);
+
+        const totalScore = Math.round((this.score / this.totalQuestions) * 25);
+        const testData = {
+            test_type: 'logic',
+            score: totalScore,
+            responses: this.responses,
+            total_time: Math.round((Date.now() - this.testStartTime) / 1000)
+        };
+
+        try {
+            const response = await fetch('/submit_test_result', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(testData)
+            });
+
+            if (response.ok) {
+                alert(`Logic test complete! Your score: ${totalScore}/25`);
+                window.location.href = '/complete_assessment';
+            } else {
+                console.error('Error submitting test results');
+                alert('Error saving results. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error saving results. Please try again.');
+        }
+    }
+}
+
+// Initialize the test when page loads
+let logicTest;
+document.addEventListener('DOMContentLoaded', function() {
+    logicTest = new EnhancedLogicTest();
+});
+
+function startTest() {
+    logicTest.startTest();
+}
+
+function nextQuestion() {
+    document.getElementById('nextBtn').classList.add('d-none');
+    logicTest.nextQuestion();
+}
+
+function finishTest() {
+    logicTest.finishTest();
+}
+</script>
+{% endblock %}
